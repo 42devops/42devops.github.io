@@ -45,26 +45,26 @@
 
       function getFont(type) {
         if (type === 'title') {
-          return "500 16px 'Source Serif 4', 'Noto Serif SC', Georgia, serif";
+          return "600 15.5px 'Inter', -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif";
         }
         if (type === 'code') {
           return "400 13px 'JetBrains Mono', 'SF Mono', Consolas, monospace";
         }
         if (type === 'chip') {
-          return "500 12px 'JetBrains Mono', 'Plus Jakarta Sans', sans-serif";
+          return "500 12px 'JetBrains Mono', 'Inter', sans-serif";
         }
-        return "400 14.5px 'Plus Jakarta Sans', -apple-system, 'PingFang SC', sans-serif";
+        return "400 14.5px 'Inter', -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif";
       }
 
       function getThemeColors() {
         var style = getComputedStyle(document.documentElement);
         return {
-          text: style.getPropertyValue('--text-main').trim() || '#1c1b19',
-          muted: style.getPropertyValue('--text-secondary').trim() || '#4a4741',
-          accent: style.getPropertyValue('--brand-accent').trim() || '#b84a27',
-          accentSoft: style.getPropertyValue('--brand-accent-soft').trim() || 'rgba(184, 74, 39, 0.1)',
-          subtle: style.getPropertyValue('--bg-subtle').trim() || '#f2efe9',
-          border: style.getPropertyValue('--border-subtle').trim() || '#eeebe4'
+          text: style.getPropertyValue('--text-main').trim() || '#18181b',
+          muted: style.getPropertyValue('--text-secondary').trim() || '#52525b',
+          accent: style.getPropertyValue('--brand-accent').trim() || '#2557a7',
+          accentSoft: style.getPropertyValue('--brand-accent-soft').trim() || 'rgba(37, 87, 167, 0.09)',
+          subtle: style.getPropertyValue('--bg-subtle').trim() || '#f4f4f2',
+          border: style.getPropertyValue('--border-subtle').trim() || '#ededeb'
         };
       }
 

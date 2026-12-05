@@ -6,13 +6,9 @@ layout: default
   <div class="reading-progress-bar" id="reading-progress-bar"></div>
 </div>
 
-<div class="post-layout">
+<div class="post-shell">
   <article class="post-detail">
     <header class="post-header">
-      <div class="back-nav">
-        <a href="/" class="back-link"><span class="back-arrow" aria-hidden="true">&larr;</span> index</a>
-      </div>
-
       <h1 class="post-title">{{ page.title }}</h1>
 
       <div class="post-meta-bar">
@@ -22,35 +18,21 @@ layout: default
         </time>
         {% endif %}
 
-        <span class="post-meta-sep" aria-hidden="true">&middot;</span>
-
-        <span class="post-meta-item">
-          {% assign plain_text = content | strip_html | strip_newlines %}
-          {% assign en_words = plain_text | number_of_words %}
-          {% assign non_space_chars = plain_text | replace: ' ', '' | size %}
-          {% assign est_latin_chars = en_words | times: 6 %}
-          {% assign extra_cjk_chars = non_space_chars | minus: est_latin_chars %}
-          {% if extra_cjk_chars > 0 %}
-            {% assign cjk_word_equiv = extra_cjk_chars | divided_by: 2 %}
-            {% assign effective_words = en_words | plus: cjk_word_equiv %}
-          {% else %}
-            {% assign effective_words = en_words %}
-          {% endif %}
-          {% assign read_mins = effective_words | plus: 110 | divided_by: 220 %}
-          {% if read_mins < 1 %}{% assign read_mins = 1 %}{% endif %}
-          {{ read_mins }} min read
-        </span>
-
         {% if page.categories and page.categories.size > 0 %}
         <span class="post-meta-sep" aria-hidden="true">&middot;</span>
         <span class="post-meta-tags">
           {% for category in page.categories %}
-          <a href="/?tag={{ category | downcase }}" class="post-meta-tag">#{{ category | downcase }}</a>
+          <a href="/?tag={{ category | downcase }}" class="post-meta-tag">{{ category | downcase }}</a>
           {% endfor %}
         </span>
         {% endif %}
       </div>
     </header>
+
+    <details class="toc-inline" id="toc-inline" hidden>
+      <summary class="toc-inline-summary">Contents</summary>
+      <ul class="toc-inline-list" id="toc-inline-list"></ul>
+    </details>
 
     <div class="post-content" id="post-content">
       {{ content }}
@@ -61,7 +43,7 @@ layout: default
       <div class="post-pager-slot post-pager-prev">
         {% if page.previous.url %}
         <a href="{{ page.previous.url }}" class="post-pager-link">
-          <span class="post-pager-label">&larr; previous</span>
+          <span class="post-pager-arrow" aria-hidden="true">&larr;</span>
           <span class="post-pager-title">{{ page.previous.title }}</span>
         </a>
         {% endif %}
@@ -69,50 +51,23 @@ layout: default
       <div class="post-pager-slot post-pager-next">
         {% if page.next.url %}
         <a href="{{ page.next.url }}" class="post-pager-link">
-          <span class="post-pager-label">next &rarr;</span>
           <span class="post-pager-title">{{ page.next.title }}</span>
+          <span class="post-pager-arrow" aria-hidden="true">&rarr;</span>
         </a>
         {% endif %}
       </div>
     </nav>
     {% endif %}
 
-    {% if site.related_posts.size > 0 %}
-    <section class="related-section">
-      <div class="section-header">
-        <h2 class="section-title">Further Reading</h2>
-      </div>
-
-      <div class="posts-simple-list">
-        {% for post in site.related_posts limit:3 %}
-        <article class="post-list-item related-list-item">
-          <div class="post-list-main">
-            <time class="post-list-date" datetime="{{ post.date | date_to_xmlschema }}">
-              {{ post.date | date: "%Y-%m-%d" }}
-            </time>
-            <a href="{{ post.url }}" class="post-list-title">
-              {{ post.title }}
-            </a>
-          </div>
-        </article>
-        {% endfor %}
-      </div>
-    </section>
-    {% endif %}
-
     {% if page.comments %}
-    <section class="comments-section" id="comments-section">
-      <div class="section-header">
-        <h2 class="section-title">Comments</h2>
-      </div>
+    <section class="comments-section" id="comments-section" aria-label="Comments">
       <div id="utterances-container"></div>
     </section>
     {% endif %}
   </article>
 
-  <aside class="post-sidebar" id="post-sidebar" aria-label="Table of contents">
+  <aside class="post-toc-margin" id="post-sidebar" aria-label="Table of contents">
     <div class="toc-wrapper" id="toc-wrapper" hidden>
-      <div class="toc-header">On this page</div>
       <ul class="toc-list" id="toc-list"></ul>
     </div>
   </aside>
@@ -123,6 +78,8 @@ layout: default
     var content = document.getElementById('post-content');
     var tocWrapper = document.getElementById('toc-wrapper');
     var tocList = document.getElementById('toc-list');
+    var tocInline = document.getElementById('toc-inline');
+    var tocInlineList = document.getElementById('toc-inline-list');
 
     // 1. Wrap markdown tables for horizontal scrolling on narrow screens
     if (content) {
@@ -135,8 +92,8 @@ layout: default
       });
     }
 
-    // 2. Generate Table of Contents (TOC) & Subtle Heading Anchor Links
-    if (content && tocList && tocWrapper) {
+    // 2. Generate Margin & Inline Table of Contents + Subtle Heading Permalinks
+    if (content) {
       var headings = Array.prototype.slice.call(content.querySelectorAll('h2, h3'));
       var hasH2 = headings.some(function(h) { return h.tagName === 'H2'; });
 
@@ -146,7 +103,6 @@ layout: default
         }
         var rawTitle = heading.textContent.replace(/^#+\s*/, '').trim();
 
-        // Append subtle permalink anchor button
         if (!heading.querySelector('.heading-anchor')) {
           var anchor = document.createElement('a');
           anchor.className = 'heading-anchor';
@@ -157,28 +113,40 @@ layout: default
         }
 
         if (headings.length >= 2) {
-          var li = document.createElement('li');
           var levelClass = (heading.tagName === 'H3' && hasH2) ? 'h3' : 'h2';
-          li.className = 'toc-item ' + levelClass;
 
-          var a = document.createElement('a');
-          a.href = '#' + heading.id;
-          a.textContent = rawTitle;
+          function createTocItem(closeInline) {
+            var li = document.createElement('li');
+            li.className = 'toc-item ' + levelClass;
 
-          a.addEventListener('click', function(e) {
-            e.preventDefault();
-            heading.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            history.pushState(null, '', '#' + heading.id);
-          });
+            var a = document.createElement('a');
+            a.href = '#' + heading.id;
+            a.textContent = rawTitle;
 
-          li.appendChild(a);
-          tocList.appendChild(li);
+            a.addEventListener('click', function(e) {
+              e.preventDefault();
+              var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+              heading.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+              history.pushState(null, '', '#' + heading.id);
+              if (closeInline && tocInline) {
+                tocInline.removeAttribute('open');
+              }
+            });
+
+            li.appendChild(a);
+            return li;
+          }
+
+          if (tocList) tocList.appendChild(createTocItem(false));
+          if (tocInlineList) tocInlineList.appendChild(createTocItem(true));
         }
       });
 
       if (headings.length >= 2) {
-        tocWrapper.hidden = false;
-        var tocLinks = Array.prototype.slice.call(tocList.querySelectorAll('a'));
+        if (tocWrapper) tocWrapper.hidden = false;
+        if (tocInline) tocInline.hidden = false;
+
+        var tocLinks = tocList ? Array.prototype.slice.call(tocList.querySelectorAll('a')) : [];
 
         function setActiveHeading(id) {
           tocLinks.forEach(function(link) {
@@ -209,7 +177,7 @@ layout: default
           var currentId = headings[0].id;
           for (var i = 0; i < headings.length; i++) {
             var rect = headings[i].getBoundingClientRect();
-            if (rect.top <= 110) {
+            if (rect.top <= 112) {
               currentId = headings[i].id;
             } else {
               break;
@@ -227,7 +195,7 @@ layout: default
       }
     }
 
-    // 3. Dynamic Inline Footnotes Popover (viewport-safe + keyboard/outside dismiss)
+    // 3. Inline Footnotes Popover (preserves inline markup, viewport-safe, Esc/outside dismiss)
     function closeAllPopovers() {
       document.querySelectorAll('.footnote-popover').forEach(function(p) {
         p.remove();
@@ -266,7 +234,9 @@ layout: default
 
         var body = document.createElement('div');
         body.className = 'footnote-popover-body';
-        body.textContent = clone.textContent.replace(/↩|↩️/g, '').trim();
+        while (clone.firstChild) {
+          body.appendChild(clone.firstChild);
+        }
 
         var closeBtn = document.createElement('button');
         closeBtn.type = 'button';

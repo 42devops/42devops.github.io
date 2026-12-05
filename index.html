@@ -1,26 +1,16 @@
 ---
 layout: default
-title: "42DevOps | Infrastructure & Engineering Notes"
+title: "42DevOps"
 ---
 
 <section class="home-intro" aria-label="Introduction">
   <p class="home-lead">Infrastructure, systems, and engineering notes.</p>
-  <p class="home-sub">A quiet archive on Kubernetes, algorithms, and tools built along the way.</p>
 </section>
 
-<section id="articles" class="home-section">
-  <div class="section-header">
-    <h2 class="section-title">
-      Articles
-      <span class="section-count" id="post-count">{{ site.posts.size }}</span>
-    </h2>
-    <div class="filter-bar" id="category-filters" role="group" aria-label="Filter articles by category">
-      <button type="button" class="filter-pill filter-pill-all active" data-filter="all" aria-pressed="true">all</button>
-      {% assign categories = site.categories | sort %}
-      {% for category in categories %}
-      <button type="button" class="filter-pill" data-filter="{{ category[0] | downcase }}" aria-pressed="false">{{ category[0] | downcase }}</button>
-      {% endfor %}
-    </div>
+<section id="articles" class="home-section" aria-label="Writing">
+  <div class="active-filter-bar" id="active-filter-bar" hidden>
+    <span class="active-filter-tag" id="active-filter-tag"></span>
+    <button type="button" class="active-filter-clear" id="active-filter-clear" aria-label="Clear filter">&times;</button>
   </div>
 
   <div class="posts-archive" id="posts-container">
@@ -30,22 +20,13 @@ title: "42DevOps | Infrastructure & Engineering Notes"
       <div class="year-label" aria-label="Year {{ year.name }}">{{ year.name }}</div>
       <div class="year-posts">
         {% for post in year.items %}
-        <article class="post-list-item" data-categories="{% if post.categories %}{{ post.categories | join: ' ' | downcase }}{% endif %}">
-          <div class="post-list-main">
-            <time class="post-list-date" datetime="{{ post.date | date_to_xmlschema }}">
+        <article class="post-row" data-categories="{% if post.categories %}{{ post.categories | join: ' ' | downcase }}{% endif %}">
+          <a href="{{ post.url }}" class="post-row-link">
+            <span class="post-row-title">{{ post.title }}</span>
+            <time class="post-row-date" datetime="{{ post.date | date_to_xmlschema }}">
               {{ post.date | date: "%m-%d" }}
             </time>
-            <a href="{{ post.url }}" class="post-list-title">
-              {{ post.title }}
-            </a>
-          </div>
-          {% if post.categories and post.categories.size > 0 %}
-          <div class="post-list-tags">
-            {% for category in post.categories %}
-            <button type="button" class="tag-badge" data-filter-tag="{{ category | downcase }}">#{{ category | downcase }}</button>
-            {% endfor %}
-          </div>
-          {% endif %}
+          </a>
         </article>
         {% endfor %}
       </div>
@@ -54,31 +35,21 @@ title: "42DevOps | Infrastructure & Engineering Notes"
   </div>
 </section>
 
-<section id="projects" class="home-section">
-  <div class="section-header">
-    <h2 class="section-title">Projects</h2>
-  </div>
-
-  <div class="projects-archive">
-    <div class="year-group project-group">
-      <div class="year-label">OSS</div>
-      <div class="year-posts">
-        <article class="project-list-item">
-          <div class="project-list-head">
-            <a href="https://github.com/42devops/salt-kube-lite" target="_blank" rel="noopener" class="project-list-title">
-              <span>salt-kube-lite</span>
-              <span class="external-arrow" aria-hidden="true">&#8599;</span>
-            </a>
-            <div class="post-list-tags">
-              <span class="tag-badge tag-badge-static">#kubernetes</span>
-              <span class="tag-badge tag-badge-static">#saltstack</span>
-            </div>
-          </div>
-          <p class="project-inline-desc">
-            SaltStack quickstart to bootstrap a production-ready, highly available Kubernetes cluster.
+<section id="projects" class="home-section projects-section" aria-label="Projects">
+  <div class="year-group">
+    <div class="year-label">Projects</div>
+    <div class="projects-list">
+      <article class="project-row">
+        <a href="https://github.com/42devops/salt-kube-lite" target="_blank" rel="noopener" class="project-row-link">
+          <span class="project-row-title">
+            salt-kube-lite
+            <span class="external-arrow" aria-hidden="true">&#8599;</span>
+          </span>
+          <p class="project-row-desc">
+            SaltStack quickstart to bootstrap a highly available Kubernetes cluster.
           </p>
-        </article>
-      </div>
+        </a>
+      </article>
     </div>
   </div>
 </section>
