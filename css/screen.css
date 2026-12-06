@@ -1171,6 +1171,57 @@ pre code {
   font-size: 0.88rem;
 }
 
+/* 404 Page */
+.not-found {
+  padding: 4.5rem 0 2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.not-found-code {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--brand-accent);
+  letter-spacing: 0.08em;
+  margin-bottom: 0.9rem;
+}
+
+.not-found-title {
+  font-size: clamp(1.65rem, 3vw, 2.05rem);
+  font-weight: 600;
+  letter-spacing: -0.028em;
+  line-height: 1.28;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+}
+
+.not-found-desc {
+  font-size: 0.99rem;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 2rem;
+}
+
+.not-found-link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: 0.94rem;
+  font-weight: 450;
+  color: var(--text-main);
+  text-decoration: none;
+  padding: 0.45rem 0.85rem;
+  margin-left: -0.85rem;
+  border-radius: 6px;
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.not-found-link:hover {
+  background: var(--bg-hover);
+  color: var(--brand-accent);
+}
+
 /* Minimal Site Footer */
 .site-footer {
   margin-top: auto;

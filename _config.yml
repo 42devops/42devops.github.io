@@ -1,0 +1,43 @@
+# Minimal configuration for GitHub Pages (defaults otherwise).
+# The `plugins` list mirrors the github-pages gem's default plugin set,
+# so declaring it here does not disable jekyll-feed / jekyll-seo-tag.
+url: https://42devops.com
+title: 42DevOps
+description: Infrastructure, systems, and engineering notes.
+lang: en
+
+# Default social share card (1200x630).
+# Per-post `image:` front matter overrides it.
+default_img: /images/og-card.png
+
+plugins:
+  - jekyll-coffeescript
+  - jekyll-default-layout
+  - jekyll-feed
+  - jekyll-gist
+  - jekyll-github-metadata
+  - jekyll-optional-front-matter
+  - jekyll-paginate
+  - jekyll-readme-index
+  - jekyll-redirect-from
+  - jekyll-relative-links
+  - jekyll-seo-tag
+  - jekyll-sitemap
+  - jekyll-titles-from-headings
+
+# Keep theme gem defaults from leaking into _site, same as the previous
+# config-less build. `exclude` drops the source-less generator pages
+# (sitemap, redirects, robots) and the theme's assets/css/style.css.
+exclude:
+  - AGENTS.md
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - CNAME
+  - plans
+  - random
+  - skills
+  - assets
+  - sitemap.xml
+  - redirects.json
+  - robots.txt
