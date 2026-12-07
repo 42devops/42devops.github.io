@@ -5,7 +5,7 @@
 .ann {
   --ann-color: #1B365D;
   --ann-mark: #E4ECF5;
-  --ann-font: 'Shantell Sans', cursive;
+  --ann-font: 'Shantell Sans', 'Kaiti SC', 'STKaiti', 'PingFang SC', cursive;
   --ann-target-gap: 5px;
   --ann-label-gap: 6px;
   --ann-lower-label-gap: -4px;
@@ -75,6 +75,7 @@
 .ann-no-mark { --ann-mark: transparent; }
 
 /* Dark mode overrides aligned with warm obsidian theme */
+[data-theme="dark"] .ann { --ann-color: #84b4e8; --ann-mark: rgba(132, 180, 232, 0.18); }
 [data-theme="dark"] .ann-amber { --ann-color: #f3bd59; --ann-mark: rgba(243, 189, 89, 0.18); }
 [data-theme="dark"] .ann-blue { --ann-color: #84b4e8; --ann-mark: rgba(132, 180, 232, 0.18); }
 [data-theme="dark"] .ann-green { --ann-color: #74d8a5; --ann-mark: rgba(116, 216, 165, 0.18); }

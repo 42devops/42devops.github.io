@@ -36,20 +36,43 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   }
 
+  function setTheme(newTheme, persist) {
+    document.documentElement.setAttribute('data-theme', newTheme);
+    if (persist) {
+      try {
+        localStorage.setItem('42devops-theme', newTheme);
+      } catch (e) {}
+    }
+    updateThemeUI(newTheme);
+    syncUtterancesTheme(newTheme);
+  }
+
+  function toggleTheme() {
+    var activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+    setTheme(activeTheme === 'dark' ? 'light' : 'dark', true);
+  }
+
   var currentTheme = document.documentElement.getAttribute('data-theme') || 'light';
   updateThemeUI(currentTheme);
 
   if (toggleBtn) {
-    toggleBtn.addEventListener('click', function() {
-      var activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
-      var newTheme = activeTheme === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', newTheme);
+    toggleBtn.addEventListener('click', toggleTheme);
+  }
+
+  if (window.matchMedia) {
+    var mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    var onSchemeChange = function(ev) {
+      var saved = null;
       try {
-        localStorage.setItem('42devops-theme', newTheme);
+        saved = localStorage.getItem('42devops-theme');
       } catch (e) {}
-      updateThemeUI(newTheme);
-      syncUtterancesTheme(newTheme);
-    });
+      if (saved !== 'dark' && saved !== 'light') {
+        setTheme(ev.matches ? 'dark' : 'light', false);
+      }
+    };
+    if (mediaQuery.addEventListener) {
+      mediaQuery.addEventListener('change', onSchemeChange);
+    }
   }
 
   // 2. Code Block Enhancement: Quiet Floating Copy Button + Optional Language Hint
@@ -264,6 +287,266 @@ document.addEventListener('DOMContentLoaded', function() {
         top: 0,
         behavior: reduced ? 'auto' : 'smooth'
       });
+    });
+  }
+
+  // 6. Command Palette (Cmd+K / Ctrl+K / /)
+  var cmdDialog = document.getElementById('cmd-dialog');
+  var cmdInput = document.getElementById('cmd-input');
+  var cmdResults = document.getElementById('cmd-results');
+  var cmdOpenBtn = document.getElementById('cmd-open-btn');
+
+  if (cmdDialog && cmdInput && cmdResults && typeof cmdDialog.showModal === 'function') {
+    var cachedPosts = null;
+    var fetchPending = false;
+    var activeIndex = 0;
+    var renderedItems = [];
+
+    function getQuickActions() {
+      var activeTheme = document.documentElement.getAttribute('data-theme') || 'light';
+      return [
+        {
+          group: 'Actions',
+          title: activeTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
+          meta: 'theme',
+          keywords: 'theme dark light mode toggle',
+          run: function() {
+            toggleTheme();
+            cmdDialog.close();
+          }
+        },
+        {
+          group: 'Actions',
+          title: 'Writing',
+          meta: '/',
+          keywords: 'home writing posts archive',
+          run: function() { window.location.href = '/'; }
+        },
+        {
+          group: 'Actions',
+          title: 'Projects',
+          meta: '/#projects',
+          keywords: 'projects salt-kube-lite github',
+          run: function() { window.location.href = '/#projects'; }
+        },
+        {
+          group: 'Actions',
+          title: 'About',
+          meta: '/about/',
+          keywords: 'about colophon info',
+          run: function() { window.location.href = '/about/'; }
+        },
+        {
+          group: 'Actions',
+          title: 'Copy RSS feed URL',
+          meta: '/feed.xml',
+          keywords: 'rss atom feed subscribe copy',
+          run: function() {
+            copyTextToClipboard(window.location.origin + '/feed.xml').catch(function() {});
+            cmdDialog.close();
+          }
+        }
+      ];
+    }
+
+    function loadSearchIndex() {
+      if (cachedPosts !== null || fetchPending) return;
+      fetchPending = true;
+      fetch('/search.json')
+        .then(function(res) { return res.ok ? res.json() : []; })
+        .then(function(data) {
+          cachedPosts = Array.isArray(data) ? data : [];
+          fetchPending = false;
+          if (cmdDialog.open) renderPalette(cmdInput.value);
+        })
+        .catch(function() {
+          cachedPosts = [];
+          fetchPending = false;
+          if (cmdDialog.open) renderPalette(cmdInput.value);
+        });
+    }
+
+    function updateSelection(newIdx) {
+      var buttons = cmdResults.querySelectorAll('.cmd-item');
+      if (!buttons.length) {
+        activeIndex = -1;
+        return;
+      }
+      activeIndex = ((newIdx % buttons.length) + buttons.length) % buttons.length;
+      buttons.forEach(function(btn, idx) {
+        var isSel = idx === activeIndex;
+        btn.classList.toggle('is-selected', isSel);
+        btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        if (isSel && btn.scrollIntoView) {
+          btn.scrollIntoView({ block: 'nearest' });
+        }
+      });
+    }
+
+    function renderPalette(rawQuery) {
+      var q = (rawQuery || '').trim().toLowerCase();
+      var posts = cachedPosts || [];
+      var groups = [];
+
+      var matchedPosts = posts.filter(function(post) {
+        if (!q) return true;
+        var hay = (
+          (post.title || '') + ' ' +
+          (post.categories ? post.categories.join(' ') : '') + ' ' +
+          (post.excerpt || '')
+        ).toLowerCase();
+        return hay.indexOf(q) !== -1;
+      }).map(function(post) {
+        return {
+          title: post.title,
+          meta: post.date || '',
+          run: function() { window.location.href = post.url; }
+        };
+      });
+
+      if (matchedPosts.length) {
+        groups.push({ label: 'Posts', items: matchedPosts });
+      }
+
+      var tagSet = {};
+      posts.forEach(function(post) {
+        (post.categories || []).forEach(function(cat) {
+          var t = String(cat).toLowerCase();
+          if (t) tagSet[t] = (tagSet[t] || 0) + 1;
+        });
+      });
+
+      var matchedTags = Object.keys(tagSet).sort().filter(function(tag) {
+        return !q || tag.indexOf(q.replace(/^#/, '')) !== -1;
+      }).map(function(tag) {
+        return {
+          title: '#' + tag,
+          meta: tagSet[tag] + (tagSet[tag] === 1 ? ' post' : ' posts'),
+          run: function() { window.location.href = '/?tag=' + encodeURIComponent(tag); }
+        };
+      });
+
+      if (matchedTags.length) {
+        groups.push({ label: 'Tags', items: matchedTags });
+      }
+
+      var matchedActions = getQuickActions().filter(function(act) {
+        if (!q) return true;
+        return (act.title + ' ' + act.keywords).toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (matchedActions.length) {
+        groups.push({ label: 'Actions', items: matchedActions });
+      }
+
+      cmdResults.innerHTML = '';
+      renderedItems = [];
+
+      if (!groups.length) {
+        var empty = document.createElement('div');
+        empty.className = 'cmd-empty';
+        empty.textContent = cachedPosts === null ? 'Loading index...' : 'No matches found.';
+        cmdResults.appendChild(empty);
+        activeIndex = -1;
+        return;
+      }
+
+      groups.forEach(function(group) {
+        var heading = document.createElement('div');
+        heading.className = 'cmd-group-label';
+        heading.textContent = group.label;
+        cmdResults.appendChild(heading);
+
+        group.items.forEach(function(item) {
+          var idx = renderedItems.length;
+          renderedItems.push(item);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'cmd-item';
+          btn.setAttribute('role', 'option');
+
+          var titleSpan = document.createElement('span');
+          titleSpan.className = 'cmd-item-title';
+          titleSpan.textContent = item.title;
+
+          var metaSpan = document.createElement('span');
+          metaSpan.className = 'cmd-item-meta';
+          metaSpan.textContent = item.meta || '';
+
+          btn.appendChild(titleSpan);
+          btn.appendChild(metaSpan);
+
+          btn.addEventListener('mouseenter', function() {
+            updateSelection(idx);
+          });
+          btn.addEventListener('click', function() {
+            item.run();
+          });
+
+          cmdResults.appendChild(btn);
+        });
+      });
+
+      updateSelection(0);
+    }
+
+    function openPalette() {
+      if (cmdDialog.open) return;
+      loadSearchIndex();
+      cmdInput.value = '';
+      renderPalette('');
+      cmdDialog.showModal();
+      cmdInput.focus();
+    }
+
+    if (cmdOpenBtn) {
+      cmdOpenBtn.addEventListener('click', openPalette);
+    }
+
+    cmdInput.addEventListener('input', function() {
+      renderPalette(cmdInput.value);
+    });
+
+    cmdInput.addEventListener('keydown', function(e) {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        updateSelection(activeIndex + 1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        updateSelection(activeIndex - 1);
+      } else if (e.key === 'Enter' && activeIndex >= 0 && renderedItems[activeIndex]) {
+        e.preventDefault();
+        renderedItems[activeIndex].run();
+      }
+    });
+
+    cmdDialog.addEventListener('click', function(e) {
+      if (e.target === cmdDialog) {
+        cmdDialog.close();
+      }
+    });
+
+    document.addEventListener('keydown', function(e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (cmdDialog.open) {
+          cmdDialog.close();
+        } else {
+          openPalette();
+        }
+        return;
+      }
+
+      if (e.key === '/' && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        var tag = document.activeElement ? document.activeElement.tagName : '';
+        var isEditable = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+          (document.activeElement && document.activeElement.isContentEditable);
+        if (!isEditable && !cmdDialog.open) {
+          e.preventDefault();
+          openPalette();
+        }
+      }
     });
   }
 });

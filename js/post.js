@@ -35,8 +35,40 @@
         var anchor = document.createElement('a');
         anchor.className = 'heading-anchor';
         anchor.href = '#' + heading.id;
-        anchor.setAttribute('aria-label', 'Link to ' + rawTitle);
+        anchor.setAttribute('aria-label', 'Copy link to ' + rawTitle);
+        anchor.setAttribute('title', 'Copy section link');
         anchor.textContent = '#';
+        var copyResetTimer = null;
+        anchor.addEventListener('click', function(ev) {
+          ev.preventDefault();
+          var targetUrl = window.location.origin + window.location.pathname + '#' + heading.id;
+          if (window.history && window.history.replaceState) {
+            window.history.replaceState(null, '', '#' + heading.id);
+          }
+          var writePromise = (navigator.clipboard && navigator.clipboard.writeText)
+            ? navigator.clipboard.writeText(targetUrl)
+            : Promise.reject();
+          writePromise.catch(function() {
+            var ta = document.createElement('textarea');
+            ta.value = targetUrl;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+          }).then(function() {
+            anchor.textContent = '\u2713';
+            anchor.classList.add('is-copied');
+            anchor.setAttribute('title', 'Link copied');
+            if (copyResetTimer) clearTimeout(copyResetTimer);
+            copyResetTimer = setTimeout(function() {
+              anchor.textContent = '#';
+              anchor.classList.remove('is-copied');
+              anchor.setAttribute('title', 'Copy section link');
+            }, 1600);
+          });
+        });
         heading.appendChild(anchor);
       }
 
@@ -208,7 +240,81 @@
     }
   });
 
-  // 4. Theme-synced Utterances Comments Loader
+  // 4. Native Dialog Image Lightbox for Article Diagrams & Screenshots
+  if (content) {
+    var zoomImages = Array.prototype.slice.call(content.querySelectorAll('img')).filter(function(img) {
+      return !img.closest('a') && !img.classList.contains('no-lightbox');
+    });
+
+    if (zoomImages.length) {
+      var lightbox = null;
+      var lbImg = null;
+      var lbCaption = null;
+
+      function ensureLightbox() {
+        if (lightbox) return lightbox;
+        lightbox = document.createElement('dialog');
+        lightbox.className = 'lightbox-dialog';
+        lightbox.setAttribute('aria-label', 'Image preview');
+
+        var closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'lightbox-close';
+        closeBtn.setAttribute('aria-label', 'Close image preview');
+        closeBtn.innerHTML = '&times;';
+        closeBtn.addEventListener('click', function() { lightbox.close(); });
+
+        lbImg = document.createElement('img');
+        lbImg.className = 'lightbox-img';
+        lbImg.addEventListener('click', function() { lightbox.close(); });
+
+        lbCaption = document.createElement('p');
+        lbCaption.className = 'lightbox-caption';
+
+        lightbox.appendChild(closeBtn);
+        lightbox.appendChild(lbImg);
+        lightbox.appendChild(lbCaption);
+
+        lightbox.addEventListener('click', function(ev) {
+          if (ev.target === lightbox) {
+            lightbox.close();
+          }
+        });
+
+        document.body.appendChild(lightbox);
+        return lightbox;
+      }
+
+      function openLightbox(img) {
+        var dlg = ensureLightbox();
+        if (typeof dlg.showModal !== 'function') return;
+        lbImg.src = img.currentSrc || img.src;
+        lbImg.alt = img.alt || '';
+        var figure = img.closest('figure');
+        var figcaption = figure ? figure.querySelector('figcaption') : null;
+        var captionText = (figcaption ? figcaption.textContent : img.alt || '').trim();
+        lbCaption.textContent = captionText;
+        lbCaption.hidden = !captionText;
+        dlg.showModal();
+      }
+
+      zoomImages.forEach(function(img) {
+        img.classList.add('is-zoomable');
+        img.setAttribute('tabindex', '0');
+        img.setAttribute('role', 'button');
+        img.setAttribute('aria-label', img.alt ? 'Zoom image: ' + img.alt : 'Zoom image');
+        img.addEventListener('click', function() { openLightbox(img); });
+        img.addEventListener('keydown', function(ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') {
+            ev.preventDefault();
+            openLightbox(img);
+          }
+        });
+      });
+    }
+  }
+
+  // 5. Theme-synced Utterances Comments Loader
   var utterancesContainer = document.getElementById('utterances-container');
   if (utterancesContainer) {
     var activeTheme = document.documentElement.getAttribute('data-theme') === 'dark'
