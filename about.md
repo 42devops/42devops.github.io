@@ -16,28 +16,28 @@ permalink: /about/
 
   <div class="post-content">
     <p>
-      42DevOps is a personal notebook on Linux infrastructure, Kubernetes operations, automation, and the small craft details that keep production systems understandable long after Day 0.
+      42DevOps publishes notes on Linux infrastructure and Kubernetes operations.
     </p>
 
     <h2>Projects</h2>
     <p>
-      The main public project is <a href="https://github.com/42devops/salt-kube-lite" target="_blank" rel="noopener">salt-kube-lite</a>, a SaltStack 3008 automation repository for building and operating bare-metal Kubernetes clusters modeled on Kubernetes The Hard Way.
+      The main public repository is <a href="https://github.com/42devops/salt-kube-lite" target="_blank" rel="noopener">salt-kube-lite</a>. It uses SaltStack 3008 to provision and maintain bare-metal Kubernetes clusters modeled on Kubernetes The Hard Way.
     </p>
 
     <h2>Colophon</h2>
     <p>
-      This site is generated with Jekyll and hosted on GitHub Pages. It has no analytics, no ad scripts, and no external tracking cookies.
+      Jekyll builds this site and GitHub Pages hosts it. The site loads no analytics scripts or tracking cookies.
     </p>
     <ul>
-      <li>Typography: Inter for prose, JetBrains Mono for code and metadata, Shantell Sans for hand-drawn annotations.</li>
-      <li>Inline notes: zero-JS CSS arrows and highlights via <a href="https://github.com/syabro/neat-annotations" target="_blank" rel="noopener">neat-annotations</a>, plus an HTML5 canvas layout engine for rich note blocks.</li>
-      <li>Navigation: press <kbd>/</kbd> or <kbd>Cmd</kbd> + <kbd>K</kbd> anywhere to search posts, filter tags, or toggle the theme.</li>
+      <li>The layout sets prose in Inter, code and dates in JetBrains Mono, and hand-drawn notes in Shantell Sans.</li>
+      <li>Inline arrows and highlights come from <a href="https://github.com/syabro/neat-annotations" target="_blank" rel="noopener">neat-annotations</a>, and rich note blocks render on an HTML5 canvas.</li>
+      <li>Press <kbd>/</kbd> or <kbd>Cmd</kbd> and <kbd>K</kbd> on any page to search posts, filter by tag, or switch the color theme.</li>
     </ul>
 
     <h2>Elsewhere</h2>
     <ul>
       <li><a href="https://github.com/42devops" target="_blank" rel="noopener">GitHub</a></li>
-      <li><a href="/feed.xml">Atom Feed</a></li>
+      <li><a href="/feed.xml">Atom feed</a></li>
     </ul>
   </div>
 </article>
