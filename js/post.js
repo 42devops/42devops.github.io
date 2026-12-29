@@ -18,6 +18,12 @@
       table.parentNode.insertBefore(wrap, table);
       wrap.appendChild(table);
     });
+
+    // 1b. Lazy-load and asynchronously decode post images
+    content.querySelectorAll('img').forEach(function(img) {
+      if (!img.hasAttribute('loading')) img.setAttribute('loading', 'lazy');
+      img.setAttribute('decoding', 'async');
+    });
   }
 
   // 2. Generate Margin & Inline Table of Contents + Subtle Heading Permalinks
