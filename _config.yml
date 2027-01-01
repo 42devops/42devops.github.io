@@ -37,6 +37,7 @@ exclude:
   - plans
   - random
   - skills
+  - scripts
   - assets
   - sitemap.xml
   - redirects.json

@@ -1,0 +1,107 @@
+---
+layout: default
+title: "Bookmarks"
+permalink: /bookmarks/
+description: "A curated shelf of links on AI and agents, development, software, learning, and reading."
+---
+
+<link rel="stylesheet" href="/css/bookmarks.css?v={{ site.github.build_revision }}" type="text/css" />
+
+{% assign bm = site.data.bookmarks %}
+
+<div class="bookmarks-page" id="bookmarks-page">
+  <header class="bm-header">
+    <h1 class="bm-title">Bookmarks</h1>
+    <p class="bm-sub">
+      <span>{{ bm.total }} 条收藏</span>
+      <span class="bm-sep" aria-hidden="true">&middot;</span>
+      <span>{{ bm.categories | size }} 个分类</span>
+      <span class="bm-sep" aria-hidden="true">&middot;</span>
+      <span>更新于 {{ bm.generated_at }}</span>
+    </p>
+  </header>
+
+  <div class="bm-toolbar" id="bm-toolbar">
+    <div class="bm-search" id="bm-search">
+      <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input
+        id="bm-search-input"
+        type="search"
+        placeholder="搜索标题、简介、标签或域名"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        aria-label="搜索收藏"
+      />
+      <button type="button" class="bm-search-clear" id="bm-search-clear" aria-label="清空搜索" title="清空搜索">&times;</button>
+      <kbd class="bm-kbd" aria-hidden="true">/</kbd>
+    </div>
+
+    <div class="bm-filter-row">
+      <nav class="bm-cats" aria-label="分类">
+        <button type="button" class="bm-cat is-active" data-cat="all" aria-pressed="true">
+          全部 <span class="bm-cat-count">{{ bm.total }}</span>
+        </button>
+        {% for cat in bm.categories %}
+        <button type="button" class="bm-cat" data-cat="{{ cat.id }}" aria-pressed="false">
+          <i class="bm-dot bm-dot-{{ cat.id }}" aria-hidden="true"></i>{{ cat.name }}
+          <span class="bm-cat-count">{{ cat.count }}</span>
+        </button>
+        {% endfor %}
+      </nav>
+      <p class="bm-result" id="bm-result" aria-live="polite">{{ bm.total }} / {{ bm.total }}</p>
+    </div>
+  </div>
+
+  <div class="bm-groups" id="bm-groups">
+    {% for cat in bm.categories %}
+    <section class="bm-group" data-cat="{{ cat.id }}">
+      <header class="bm-group-head">
+        <h2 class="bm-group-title">
+          <i class="bm-dot bm-dot-{{ cat.id }}" aria-hidden="true"></i>{{ cat.name }}
+        </h2>
+        <span class="bm-group-count">{{ cat.count }}</span>
+      </header>
+
+      {% for sec in cat.sections %}
+      <section class="bm-section" data-section="{{ sec.name | escape }}">
+        <h3 class="bm-section-title">
+          {{ sec.name }} <span class="bm-section-count">{{ sec.count }}</span>
+        </h3>
+        <ul class="bm-items">
+          {% for item in sec.items %}
+          {% capture hay %}{{ item.title }} {{ item.summary }} {{ item.domain }} {{ item.tags | join: ' ' }}{% endcapture %}
+          <li class="bm-item" data-hay="{{ hay | downcase | escape }}">
+            {% if item.url %}
+            <a class="bm-item-card" href="{{ item.url }}" target="_blank" rel="noopener noreferrer">
+              <span class="bm-item-head">
+                <span class="bm-item-title">{{ item.title }}</span>
+                <span class="bm-item-domain">{{ item.domain }}<span class="bm-item-arrow" aria-hidden="true">&#8599;</span></span>
+              </span>
+              <span class="bm-item-summary">{{ item.summary }}</span>
+            </a>
+            {% else %}
+            <div class="bm-item-card is-note">
+              <span class="bm-item-head">
+                <span class="bm-item-title">{{ item.title }}</span>
+                <span class="bm-item-domain">笔记</span>
+              </span>
+              <span class="bm-item-summary">{{ item.summary }}</span>
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </section>
+    {% endfor %}
+  </div>
+
+  <div class="bm-empty" id="bm-empty" hidden>
+    <p>没有匹配的收藏。</p>
+    <button type="button" class="bm-empty-reset" id="bm-empty-reset">清除搜索与筛选</button>
+  </div>
+</div>
+
+<script src="/js/bookmarks.js?v={{ site.github.build_revision }}" defer></script>

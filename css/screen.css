@@ -1426,6 +1426,21 @@ pre code {
     margin-bottom: 2.25rem;
   }
 
+  .site-nav {
+    display: contents;
+  }
+
+  .nav-actions {
+    order: 1;
+  }
+
+  .nav-links {
+    order: 2;
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    gap: 0.35rem 0.9rem;
+  }
+
   .home-intro {
     margin-bottom: 2.5rem;
   }
@@ -1469,9 +1484,8 @@ pre code {
 }
 
 @media (max-width: 440px) {
-  .site-nav,
   .nav-links {
-    gap: 0.9rem;
+    gap: 0.35rem 0.8rem;
   }
 }
 
